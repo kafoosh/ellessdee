@@ -4,6 +4,7 @@ A phone web app that turns the live camera into a strange, melting world. Made t
 
 - **Tap** for a ripple and the controls. **Drag** to smear the world. **Turn your head** and it sloshes after you.
 - It starts nearly normal and builds over 25 seconds, then drifts between seven worlds.
+- **Hide controls** keeps them away even when you tap. Press and hold to bring them back.
 - **Two eyes** splits the screen for a cardboard-style headset.
 - Video is processed on the phone and never uploaded.
 

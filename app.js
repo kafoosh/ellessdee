@@ -274,6 +274,7 @@ function leave(message) {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (twin) $('twin').click();
   $('controls').hidden = true;
+  $('hint').classList.add('away');
   $('intro').hidden = false;
   $('message').textContent = message || 'Back to normal. Give your eyes a minute.';
   goTo(0);
@@ -290,14 +291,26 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 /* ---------- controls ---------- */
-let hideTimer;
+let hideTimer, hintTimer, tucked = false; // tucked: hidden until a long press, not just faded
 function reveal() {
+  tucked = false;
+  $('hint').classList.add('away');
   $('controls').classList.remove('away');
   clearTimeout(hideTimer);
   hideTimer = setTimeout(() => $('controls').classList.add('away'), 4000);
 }
 for (const e of ['pointerdown', 'input', 'focusin']) $('controls').addEventListener(e, reveal);
 addEventListener('keydown', () => { if (running) reveal(); });
+
+$('hide').onclick = () => {
+  tucked = true;
+  clearTimeout(hideTimer);
+  $('controls').classList.add('away');
+  $('hint').textContent = 'Press and hold to bring the controls back';
+  $('hint').classList.remove('away');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => $('hint').classList.add('away'), 3500);
+};
 
 function setDrift(on) { drifting = on; sinceChange = 0; $('drift').setAttribute('aria-pressed', on); }
 $('prev').onclick = () => { setDrift(false); goTo(index - 1); };
@@ -316,7 +329,7 @@ $('flip').onclick = async () => {
   if (!running) { video.srcObject?.getTracks().forEach(track => track.stop()); video.srcObject = null; }
 };
 
-/* ---------- touch: tap for ripples, drag to smear ---------- */
+/* ---------- touch: tap for ripples, drag to smear, hold for controls ---------- */
 function place(e) {
   let u = e.clientX / canvas.clientWidth, v = 1 - e.clientY / canvas.clientHeight;
   if (twin) { if (canvas.clientWidth > canvas.clientHeight) u = u * 2 % 1; else v = v * 2 % 1; }
@@ -324,10 +337,16 @@ function place(e) {
   return { u, v, hx: W / small, hy: H / small };
 }
 const fingers = new Map();
+let holdTimer;
 canvas.addEventListener('pointerdown', e => {
   const p = place(e);
   fingers.set(e.pointerId, { ...p, moved: 0 });
   canvas.setPointerCapture(e.pointerId);
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => {
+    const f = fingers.get(e.pointerId);
+    if (running && f && f.moved < .08) { f.moved = 1; reveal(); }
+  }, 700);
 });
 canvas.addEventListener('pointermove', e => {
   const old = fingers.get(e.pointerId);
@@ -346,9 +365,10 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerup', e => {
   const f = fingers.get(e.pointerId);
   fingers.delete(e.pointerId);
+  clearTimeout(holdTimer);
   if (!f || f.moved > .08) return;
   ripples[nextRipple++ % 4] = [(f.u * 2 - 1) * f.hx, (f.v * 2 - 1) * f.hy, 0];
-  if (running) reveal();
+  if (running && !tucked) reveal();
 });
 canvas.addEventListener('pointercancel', e => fingers.delete(e.pointerId));
 canvas.addEventListener('contextmenu', e => e.preventDefault());
