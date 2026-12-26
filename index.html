@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>ellessdee</title>
+<meta name="description" content="Your surroundings, seen through your phone, gone wrong.">
+<meta name="theme-color" content="#2a0a12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Distorted live camera view"></canvas>
+<video id="cam" playsinline muted autoplay></video>
+
+<main id="intro">
+  <h1 class="sr">ellessdee</h1>
+  <div class="card">
+    <p id="message" role="status">Hold the phone close, until it's all you can see. Your camera does the rest.</p>
+    <button id="enter">Open the camera</button>
+    <p class="small">Constant movement and shifting colour. Skip it if you're photosensitive, and stay seated: you won't see where you're going. Video stays on your phone.</p>
+  </div>
+</main>
+
+<section id="controls" aria-label="Controls" hidden>
+  <div class="row">
+    <button id="prev" aria-label="Previous world">&larr;</button>
+    <output id="name"></output>
+    <button id="next" aria-label="Next world">&rarr;</button>
+  </div>
+  <label class="row">Strength <input id="level" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+  <div class="row">
+    <button id="drift" aria-pressed="true">Drift</button>
+    <button id="twin" aria-pressed="false">Two eyes</button>
+    <button id="flip">Flip</button>
+    <button id="leave">Leave</button>
+  </div>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
